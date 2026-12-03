@@ -130,6 +130,7 @@ receive_assignment <- function(tab, item_id, grade, status = "requiregrading") {
 #'
 #' @importFrom rvest html_table
 #' @importFrom dplyr across starts_with
+#' @importFrom httr progress write_disk
 #' @export
 get_assignment_submissions <- function(
     tab,
@@ -178,6 +179,22 @@ get_assignment_submissions <- function(
         \(x) as.POSIXct(x, format = "%A, %B %d, %Y, %H:%M %p")
       )
     )
+
+  if (include_attachments) {
+
+    title <- grading_page |>
+      rvest::html_element("div.page-header-headings h1") |>
+      rvest::html_text()
+
+    filename <- paste0(title, ".zip")
+
+    httr::GET(
+      url = paste0(tab$site_url, "/mod/assign/view.php?id=", item_id, "&action=downloadall"),
+      cookies,
+      httr::write_disk(file.path(output_dir, filename), overwrite = overwrite),
+      httr::progress()
+    )
+  }
 
   return(submissions)
 }

@@ -44,6 +44,7 @@ importFrom(httr,
   POST,
   content,
   content_type_json,
+  progress,
   set_cookies,
   write_disk
 )
